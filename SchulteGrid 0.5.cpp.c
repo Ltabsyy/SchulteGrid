@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <math.h>
-#include <graphics.h>
+#include "graphics.h"
 
 int difficulty = 5;
 int sideLength = 96;
@@ -10,6 +10,7 @@ int hardMode = 2;
 
 #define heightOfChar sideLength*3/4
 #define yOfChar sideLength/8
+#define RefreshCycle 25
 
 void DrawBlock(int r, int c, int n, int highlight)
 {
@@ -318,7 +319,7 @@ int main()
 				}
 			}
 		}
-		delay_ms(50);
+		delay_ms(RefreshCycle);
 	}
 	/*游戏*/
 	board =(int**) calloc(difficulty, sizeof(int*));
@@ -385,7 +386,7 @@ int main()
 				}
 			}
 		}
-		delay_ms(50);
+		delay_ms(RefreshCycle);
 	}
 	closegraph();
 	return 0;
@@ -408,4 +409,7 @@ SchulteGrid 0.4
 ——优化 使用圆形线帽
 ——优化 通过三目运算符简化代码
 ——优化 默认显示大小
+SchulteGrid 0.5
+——优化 刷新率从20Hz提高到40Hz
+——优化 编译体积（使用新版EGE，自研EGE模块分离）
 -------------------------------*/
