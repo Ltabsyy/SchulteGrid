@@ -2,6 +2,17 @@
 #include <time.h>
 #include <math.h>
 #include "graphics.h"
+#include "native_desktop.hpp"
+
+// Windows clock() is already in milliseconds; on native Unix use EGE's
+// high-resolution elapsed clock (seconds) rather than process CPU ticks.
+static int game_clock_ms() {
+#ifdef _WIN32
+    return static_cast<int>(clock());
+#else
+    return static_cast<int>(ege::fclock() * 1000.0);
+#endif
+}
 
 int difficulty = 5;
 int sideLength = 96;
@@ -170,6 +181,7 @@ void DrawBoard(int rm, int cm, int mstime, int right, int wrong)
 void InitWindow(int mode)
 {
 	int screenHeight, screenWidth;
+#ifdef _WIN32
 	DEVMODE dm;
 	dm.dmSize = sizeof(DEVMODE);
 	if(EnumDisplaySettings(NULL, ENUM_CURRENT_SETTINGS, &dm) == 0)//无法获取显示屏分辨率
@@ -182,6 +194,13 @@ void InitWindow(int mode)
 		screenWidth = dm.dmPelsWidth;
 		screenHeight = dm.dmPelsHeight;
 	}
+#else
+	if (!native_desktop::screen_size(screenWidth, screenHeight))
+	{
+		screenWidth = 1920;
+		screenHeight = 1080;
+	}
+#endif
 	if(mode == 0)
 	{
 		if(screenHeight >= 2160) sideLength = 128;
@@ -189,7 +208,9 @@ void InitWindow(int mode)
 		else if(screenHeight >= 1080) sideLength = 64;
 		else sideLength = 48;
 		setcaption("Schulte Grid");
+#ifdef _WIN32
 		SetProcessDPIAware();
+#endif
 		initgraph(10*sideLength, 7*sideLength, INIT_RENDERMANUAL);
 		setbkcolor(WHITE);
 		setfont(heightOfChar, 0, "Consolas");
@@ -228,11 +249,15 @@ int IsMousePosOutside()//鼠标在窗口边界外
 {
 	//EGE无法区分鼠标静止和鼠标在窗口边界外，调用WindowsAPI
 	HWND hwnd = getHWnd();//获取绘图窗口句柄
+#ifdef _WIN32
 	RECT rect;
 	POINT point;
 	GetWindowRect(hwnd, &rect);//获取窗口四角坐标
 	GetCursorPos(&point);//获取鼠标屏幕坐标
 	return (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom);
+#else
+	return native_desktop::pointer_outside(hwnd);
+#endif
 	//ScreenToClient(hwnd, &point);//转换为窗口坐标
 	//窗口大小rect.right-rect.left+1, rect.bottom-rect.top+1
 	//return (point.x <= 0 || point.x > rect.right-rect.left || point.y <= 0 || point.y > rect.bottom-rect.top);
@@ -334,10 +359,10 @@ int main()
 	c = -1;
 	rightNumber = 1;
 	countWrong = 0;
-	t0 = clock();
+	t0 = game_clock_ms();
 	while(1)
 	{
-		if(rightNumber <= difficulty*difficulty) t1 = clock();
+		if(rightNumber <= difficulty*difficulty) t1 = game_clock_ms();
 		DrawBoard(r, c, t1-t0, rightNumber-1, countWrong);
 		if(IsMousePosOutside())
 		{
@@ -382,7 +407,7 @@ int main()
 					DrawBoard(-1, -1, t1-t0, rightNumber-1, countWrong);
 					rightNumber = 1;
 					countWrong = 0;
-					t0 = clock();
+					t0 = game_clock_ms();
 				}
 			}
 		}
