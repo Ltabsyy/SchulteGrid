@@ -27,7 +27,7 @@ inline Display* display() {
 inline bool screen_size(int& width, int& height) {
 #if defined(__APPLE__)
     const CGDirectDisplayID displayId = CGMainDisplayID();
-    if (!CGDisplayIsActive(displayId)) return false;
+    if (!CGDisplayIsOnline(displayId)) return false;
     // Logical desktop coordinates, not backing pixel dimensions.
     const CGRect bounds = CGDisplayBounds(displayId);
     width = static_cast<int>(bounds.size.width);
