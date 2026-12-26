@@ -32,3 +32,5 @@ cmake --build build --parallel
 ```
 
 在 `build` 目录中运行生成的程序（例如 `./build/SchulteGrid`）。Windows 原有编译方式、DPI 初始化和游戏交互均保留。
+
+原生模式按照 macOS 主屏幕逻辑尺寸 / Linux X11 默认屏幕尺寸选择棋盘大小；若无法读取实际屏幕尺寸，程序会输出错误并退出，不使用固定分辨率。

@@ -26,12 +26,16 @@ inline Display* display() {
 
 inline bool screen_size(int& width, int& height) {
 #if defined(__APPLE__)
-    const CGRect bounds = CGDisplayBounds(CGMainDisplayID());
+    const CGDirectDisplayID displayId = CGMainDisplayID();
+    if (!CGDisplayIsActive(displayId)) return false;
+    // Logical desktop coordinates, not backing pixel dimensions.
+    const CGRect bounds = CGDisplayBounds(displayId);
     width = static_cast<int>(bounds.size.width);
     height = static_cast<int>(bounds.size.height);
     return width > 0 && height > 0;
 #elif defined(__linux__)
     if (Display* d = display()) {
+        // Match the default X11 screen used by EGE to create its window.
         width = DisplayWidth(d, DefaultScreen(d));
         height = DisplayHeight(d, DefaultScreen(d));
         return width > 0 && height > 0;
